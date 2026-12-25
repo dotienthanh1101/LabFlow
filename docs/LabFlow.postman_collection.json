@@ -1,0 +1,275 @@
+{
+  "info": {
+    "name": "LabFlow · Demo cán bộ",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8010/api"
+    },
+    {
+      "key": "role",
+      "value": "staff"
+    },
+    {
+      "key": "password",
+      "value": "LabDemo@2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "Đăng nhập",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{role}}@lab.edu.vn\",\"password\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const start=Date.now()+86400000*3; pm.collectionVariables.set('start',new Date(start).toISOString()); pm.collectionVariables.set('end',new Date(start+3600000).toISOString())"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tải dữ liệu",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/state"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đặt phòng",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/bookings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"room\":1,\"size\":10,\"purpose\":\"Demo Postman\",\"start_at\":\"{{start}}\",\"end_at\":\"{{end}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+              "pm.collectionVariables.set('booking',pm.response.json().id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duyệt lịch",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/bookings/{{booking}}/action",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"approved\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tạo phiếu",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/loans",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"device\":11,\"due\":\"{{end}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+              "pm.collectionVariables.set('loan',pm.response.json().id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duyệt phiếu",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/loans/{{loan}}/action",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"approved\",\"code\":\"TB-011\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bàn giao",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/loans/{{loan}}/action",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"issued\",\"code\":\"TB-011\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trả",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/loans/{{loan}}/action",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"returned\",\"code\":\"TB-011\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đăng xuất",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

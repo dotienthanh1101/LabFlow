@@ -1,0 +1,327 @@
+<!doctype html><meta charset="utf-8"><title>LabFlow · Kỹ thuật phần mềm</title>
+<style>body{font:15px/1.55 "Segoe UI",sans-serif;max-width:920px;margin:auto;color:#1c2a42}h1{font-size:36px;color:#5244cb}h2{font-size:25px;border-bottom:2px solid #dedcf8;padding-bottom:10px;color:#4437b8;break-before:page}h3{color:#484598}table{border-collapse:collapse;font-size:14px;width:100%}td,th{border:1px solid #ccd3e4;padding:7px;text-align:left}th{background:#eae9ff}img{max-height:660px;max-width:100%;display:block;margin:auto}tr,img{break-inside:avoid}code{font-size:13px} @page{size:A4;margin:17mm 16mm 20mm}</style><h1>LabFlow</h1>
+<p><strong>Đồ án Kỹ thuật phần mềm · Quản lý phòng thí nghiệm</strong></p>
+<p>Hệ thống hỗ trợ sinh viên, giảng viên và cán bộ từ lúc tìm phòng thực hành đến khi trả thiết bị. Mỗi lịch và phiếu mượn có mã để tra cứu, người phụ trách có thể xem lịch sử, tình trạng tài sản và số lượt sử dụng.</p>
+<p><img src="screens/dashboard.png" alt="Tổng quan"></p>
+<p><strong>Phạm vi</strong> — Bản demo một cơ sở đào tạo, dùng giờ Việt Nam. Toàn bộ tên và giao dịch mẫu là dữ liệu giả lập. Nhóm thực hiện, lớp và giảng viên hướng dẫn cần được điền theo thông tin môn học.</p>
+<h2>1. Khảo sát và xác định bài toán</h2>
+<p>Đầu vào là mô tả yêu cầu cho bốn vai trò. Các giả thuyết dưới đây cần kiểm chứng tại cơ sở. Chưa có phỏng vấn hay số liệu đo lường thực địa.</p>
+<table>
+<thead>
+<tr>
+<th>Giả thuyết hiện trạng</th>
+<th>Câu hỏi khảo sát</th>
+<th>Minh chứng cần thu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lịch phòng nằm ở nhiều bảng riêng</td>
+<td>Ai được giữ chỗ? Ưu tiên lớp nào khi trùng giờ?</td>
+<td>Lịch một tuần đã ẩn danh</td>
+</tr>
+<tr>
+<td>Sổ bàn giao khó đối chiếu</td>
+<td>Mỗi máy đã có mã riêng chưa? Ai ký nhận?</td>
+<td>Mẫu phiếu trắng, quy tắc dán nhãn</td>
+</tr>
+<tr>
+<td>Chậm phát hiện quá hạn</td>
+<td>Thời điểm và kênh nhắc phù hợp là gì?</td>
+<td>Quy định mượn trả</td>
+</tr>
+<tr>
+<td>Sự cố chưa liên kết với phiếu</td>
+<td>Ai có quyền xác nhận mất, mở lại thiết bị?</td>
+<td>Quy trình bảo trì</td>
+</tr>
+<tr>
+<td>Báo cáo mất thời gian tổng hợp</td>
+<td>Tính lượt theo giờ đặt hay giờ thực dùng?</td>
+<td>Mẫu thống kê cuối tháng</td>
+</tr>
+</tbody></table>
+<h3>Kế hoạch xác minh</h3>
+<p>Phỏng vấn đại diện mỗi vai trò, quan sát một ca nhận và trả thiết bị, sau đó cho người dùng tự hoàn thành kịch bản ở mục 13. Ghi nhận thời gian thao tác, số nhầm lẫn và mức độ hoàn thành từng bước. Không đưa dữ liệu nhận diện cá nhân vào báo cáo.</p>
+<h3>Mục tiêu nghiệm thu</h3>
+<ul>
+<li>Hai yêu cầu chồng thời gian trên một phòng chỉ có một yêu cầu thành công.</li>
+<li>Cán bộ đối chiếu được mã tài sản trước cả hai lượt bàn giao.</li>
+<li>Người mượn biết hạn trả và kết quả xử lý khi đăng nhập.</li>
+<li>Báo cáo truy được số lượt theo từng phòng, từng mã máy và khoảng ngày.</li>
+</ul>
+<h2>2. Đặc tả yêu cầu phần mềm (SRS)</h2>
+<table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Tác nhân và yêu cầu</th>
+<th>Điều kiện nghiệm thu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FR01</td>
+<td>Mọi người đăng nhập và cập nhật hồ sơ</td>
+<td>Sai mật khẩu nhận 401. Đổi mật khẩu thu hồi các phiên.</td>
+</tr>
+<tr>
+<td>FR02</td>
+<td>Quản trị tạo, sửa, đổi quyền và khóa tài khoản</td>
+<td>Email duy nhất, không tự khóa, không cấp quyền qua hồ sơ.</td>
+</tr>
+<tr>
+<td>FR03</td>
+<td>Cán bộ quản lý phòng</td>
+<td>Tên duy nhất, sức chứa dương, ngăn thay đổi ảnh hưởng lịch còn hiệu lực.</td>
+</tr>
+<tr>
+<td>FR04</td>
+<td>Sinh viên, giảng viên đặt phòng</td>
+<td>Chỉ nhận lịch tương lai, đủ chỗ, có đề xuất thay thế.</td>
+</tr>
+<tr>
+<td>FR05</td>
+<td>Giảng viên quản lý nhóm</td>
+<td>Chọn sinh viên đang hoạt động. Chỉ chủ nhóm sửa được.</td>
+</tr>
+<tr>
+<td>FR06</td>
+<td>Cán bộ xét lịch và phiếu</td>
+<td>Chỉ duyệt yêu cầu đang chờ và còn hạn. Người gửi nhận thông báo.</td>
+</tr>
+<tr>
+<td>FR07</td>
+<td>Cán bộ quản lý thiết bị</td>
+<td>Tìm theo mã, tên, phòng. In QR. Tạm ngưng khi bảo trì.</td>
+</tr>
+<tr>
+<td>FR08</td>
+<td>Người dùng lập phiếu, cán bộ giao và nhận</td>
+<td>Một phiếu mở mỗi máy. Sai mã từ chối thao tác. Có giờ giao, giờ trả.</td>
+</tr>
+<tr>
+<td>FR09</td>
+<td>Mọi người báo mất hoặc hỏng</td>
+<td>Chặn cho mượn tới khi cán bộ đóng sự cố.</td>
+</tr>
+<tr>
+<td>FR10</td>
+<td>Mọi người xem thông báo</td>
+<td>Nhắc trước 24 giờ, cảnh báo quá hạn, đánh dấu đã đọc.</td>
+</tr>
+<tr>
+<td>FR11</td>
+<td>Cán bộ xem báo cáo</td>
+<td>Chọn 7 hoặc 30 ngày, tải XLSX, in hoặc lưu PDF.</td>
+</tr>
+<tr>
+<td>FR12</td>
+<td>Quản trị cấu hình</td>
+<td>Mỗi lịch từ 1 đến 24 giờ tối đa, hạn mượn từ 1 đến 365 ngày.</td>
+</tr>
+</tbody></table>
+<h3>Yêu cầu phi chức năng</h3>
+<ul>
+<li>Phân quyền ở API. Mật khẩu băm Argon2, cookie phiên HttpOnly, SameSite Strict, hiệu lực 12 giờ.</li>
+<li>Giao dịch PostgreSQL, khóa hàng khi thay đổi tài nguyên, kiểm tra trùng ngay ở cơ sở dữ liệu. Dữ liệu thời gian có múi giờ.</li>
+<li>Giao diện tiếng Việt trên máy tính và điện thoại. Có phương án nhập mã khi thiếu camera. Trình duyệt tải lại dữ liệu sau 30 giây.</li>
+<li>Chưa xác định SLA và tải đồng thời thực tế. Trước khi triển khai toàn trường cần đo tải và thời gian đáp ứng theo quy mô khảo sát.</li>
+</ul>
+<h2>3. Biểu đồ ca sử dụng</h2>
+<p><img src="01-UseCase.svg" alt="Use Case"></p>
+<p>Sơ đồ trình bày các trách nhiệm chính. Quản trị có thêm quyền cán bộ. Cán bộ và quản trị cũng có thể gửi yêu cầu trong bản demo. Giảng viên có thể dùng luồng mượn và báo sự cố như sinh viên.</p>
+<p><strong>UC01 — Đăng ký thực hành.</strong> Người đã đăng nhập chọn phòng, thời gian và số người. Giảng viên có thể gắn nhóm. Khi gửi thành công hệ thống giữ chỗ và thông báo cho cán bộ. Khi không đủ chỗ, người dùng chọn phòng khác. Khi trùng lịch, người dùng có thể chọn khung giờ gợi ý rồi gửi lại.</p>
+<p><strong>UC02 — Bàn giao.</strong> Cán bộ chọn phiếu đã duyệt, quét nhãn và đối chiếu mã. Hệ thống ghi thời điểm giao. Nếu sai mã, hết hạn hoặc thiết bị có sự cố thì giữ nguyên trạng thái.</p>
+<h2>4. Hoạt động đặt phòng</h2>
+<p><img src="02-Activity.svg" alt="Activity"></p>
+<p>Khoảng sử dụng tính từ lúc bắt đầu đến ngay trước thời điểm kết thúc. Vì vậy ca 08–09 giờ có thể liền kề ca 09–10 giờ. Yêu cầu chờ duyệt đã chiếm lịch. Từ chối hoặc hủy sẽ giải phóng chỗ. Không thể hủy lịch đã duyệt sau khi bắt đầu.</p>
+<p><strong>Gợi ý.</strong> Lọc phòng hoạt động, đủ chỗ. Với mỗi phòng, giữ nguyên độ dài yêu cầu, duyệt tuần tự lịch đang giữ chỗ theo giờ bắt đầu. Khi gặp xung đột, dời giờ đến cuối ca đó. Xếp kết quả theo thời điểm trống rồi sức chứa tăng dần. Máy chủ kiểm tra lại khi gửi.</p>
+<h2>5. Trình tự duyệt phòng</h2>
+<p><img src="03-Sequence.svg" alt="Sequence"></p>
+<p>Máy chủ khóa bản ghi phòng trước khi kiểm tra sức chứa. Ràng buộc loại trừ tại PostgreSQL là bước kiểm soát cuối khi nhiều người gửi yêu cầu. Nếu xảy ra xung đột, API trả 409 và giao diện tải lại lịch.</p>
+<p>Người nhận thông báo gồm chủ lịch và thành viên nhóm tại thời điểm xử lý. Người dùng khác xem được khung giờ bận, còn thông tin người đặt được giới hạn theo quyền.</p>
+<h2>6. Trình tự mượn và trả</h2>
+<p><img src="06-LoanSequence.svg" alt="Sequence Loan"></p>
+<p><strong>Vòng đời phiếu</strong> — Chờ duyệt → Đã duyệt → Đang mượn → Đã trả. Quá hạn được xác định khi đã giao, chưa trả và thời điểm hiện tại vượt hạn. Phiếu chờ duyệt có thể bị từ chối. Phiếu chưa bàn giao có thể hủy.</p>
+<p><strong>Ngoại lệ</strong> — Báo hỏng khóa việc giao mới, vẫn tiếp nhận máy trả về. Xác nhận mất sẽ đóng phiếu đang mượn ở trạng thái mất và hủy các yêu cầu chưa giao. Cán bộ chỉ đóng sự cố khi đã xử lý hoặc tìm lại thiết bị.</p>
+<h2>7. Thiết kế lớp</h2>
+<p><img src="04-Class.svg" alt="Class"></p>
+<p>Đây là mô hình lớp nghiệp vụ. Trong mã, các DTO Pydantic kiểm tra đầu vào. Hàm FastAPI đảm nhiệm các thao tác. Các quan hệ lưu trữ cụ thể nằm trong ERD. Trạng thái quá hạn và tình trạng sẵn sàng được tính từ dữ liệu gốc để tránh lưu trùng.</p>
+<h2>8. Thiết kế cơ sở dữ liệu</h2>
+<p><img src="05-ERD.svg" alt="ERD"></p>
+<p>Mũi tên đi từ bảng được tham chiếu sang bảng chứa khóa ngoại. Quan hệ một–nhiều, ngoại trừ ràng buộc bổ sung trên các trạng thái đang mở. Bảng members tách quan hệ nhiều–nhiều giữa nhóm và sinh viên. Settings có một hàng cấu hình. DDL đầy đủ tại backend/schema.sql.</p>
+<p>Chỉ mục duy nhất có điều kiện trên loans và incidents giới hạn một phiếu mở và một sự cố mở mỗi máy. Bảng bookings dùng GiST với btree_gist để so sánh đồng thời mã phòng và khoảng thời gian.</p>
+<h2>9. Kiến trúc phần mềm</h2>
+<table>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th>Nhiệm vụ</th>
+<th>Tệp chính</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React và Vite</td>
+<td>Điều hướng, biểu mẫu, gợi ý, biểu đồ</td>
+<td>frontend/src.jsx</td>
+</tr>
+<tr>
+<td>FastAPI</td>
+<td>Session, phân quyền, chuyển trạng thái, thông báo</td>
+<td>backend/main.py</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>Ràng buộc, giao dịch, lịch sử</td>
+<td>backend/schema.sql</td>
+</tr>
+<tr>
+<td>Psycopg</td>
+<td>Kết nối, khởi tạo, dữ liệu mẫu</td>
+<td>backend/db.py</td>
+</tr>
+<tr>
+<td>ZXing, QRCodeSVG</td>
+<td>Nhận dạng mã và in nhãn</td>
+<td>frontend/src.jsx</td>
+</tr>
+<tr>
+<td>ExcelJS và trình duyệt</td>
+<td>Ghi bảng tính, in PDF</td>
+<td>frontend/src.jsx</td>
+</tr>
+</tbody></table>
+<p>Sau khi build, FastAPI phục vụ cả giao diện và API cùng địa chỉ. Khi phát triển, Vite chuyển tiếp đường dẫn /api tới cổng 8010. Trình duyệt chỉ nhận dữ liệu phù hợp với phiên đăng nhập.</p>
+<h3>Giao tiếp HTTP</h3>
+<ul>
+<li>POST /api/login và /api/logout quản lý phiên. GET /api/state cung cấp dữ liệu hiển thị.</li>
+<li>POST /api/users, /api/teams, /api/rooms, /api/devices tạo mới khi thiếu id và sửa khi có id.</li>
+<li>POST /api/bookings và /api/loans tạo yêu cầu. POST /api/{kind}/{rid}/action chuyển trạng thái.</li>
+<li>POST /api/incidents tạo sự cố. POST /api/incidents/{rid} cập nhật cách xử lý.</li>
+<li>POST /api/profile, /api/settings và /api/read cập nhật hồ sơ, cấu hình và thông báo.</li>
+<li>Swagger tại /docs có schema và ví dụ kiểu dữ liệu. 401 là thiếu phiên, 403 sai quyền, 404 không tìm thấy, 409 xung đột và 422 dữ liệu không hợp lệ.</li>
+</ul>
+<h3>Cách tính báo cáo</h3>
+<p>Đếm lịch đã duyệt có giờ bắt đầu trong kỳ và đã đến giờ. Lượt mượn tính theo thời điểm thực giao, kể cả máy đã trả. Kỳ báo cáo tính theo ngày Việt Nam, bao gồm hôm nay. Số lịch chỉ phản ánh lịch đăng ký, chưa xác minh người dùng có đến phòng.</p>
+<h2>10. Thiết kế giao diện</h2>
+<p>Điều hướng bên trái chia theo nghiệp vụ. Bảng điều khiển đưa các số liệu và lịch gần nhất lên đầu. Trên màn hình hẹp, thanh bên thu vào nút trình đơn. Trạng thái có nhãn chữ bên cạnh màu để dễ nhận biết.</p>
+<p><img src="screens/devices.png" alt="Kho thiết bị"></p>
+<p>Bộ màu gồm xanh đậm #151E36 cho điều hướng, tím #604FDA cho hành động chính và xanh ngọc #20B9A2 cho dữ liệu so sánh. Phông Segoe UI, cỡ nội dung 14 px. Bản dựng vector trang tổng quan có thể nhập vào Figma từ Figma-Dashboard.svg.</p>
+<h2>11. Biểu mẫu đặt phòng</h2>
+<p><img src="screens/booking.png" alt="Đặt phòng"></p>
+<p>Biểu mẫu cho người dùng chọn đề xuất trước khi xác nhận. Giao diện thể hiện giờ theo GMT+7. Thông tin nhóm chỉ hiển thị trong biểu mẫu của giảng viên. Trên điện thoại, bảng dài cho phép cuộn ngang bên trong khung.</p>
+<h2>12. Kiểm thử và nghiệm thu</h2>
+<table>
+<thead>
+<tr>
+<th>Ca</th>
+<th>Nội dung</th>
+<th>Kết quả thực thi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T01</td>
+<td>Phiên, sai mật khẩu, sinh viên sửa cấu hình</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>Sức chứa, lịch trùng, liền kề, duyệt, hủy, thông báo</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>Hai yêu cầu cùng một phòng và thời điểm</td>
+<td>Đạt, một 200 và một 409</td>
+</tr>
+<tr>
+<td>T04</td>
+<td>Giảng viên tạo nhóm, sinh viên nhận lịch nhóm</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>T05</td>
+<td>Mượn trùng, sai bước, sai mã, bàn giao, trả, mượn lại</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>T06</td>
+<td>Báo hỏng, chặn mượn, sửa và mở lại</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>Cấu hình, tạo, đổi vai trò, khóa tài khoản</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>UI01</td>
+<td>Edge đăng nhập bốn vai trò, mở các mục điều hướng</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>UI02</td>
+<td>Mở nhãn QR, biểu mẫu, kiểm tra tràn ngang ở 390 px</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>UI03</td>
+<td>Tải và đọc lại XLSX, in PDF bằng Edge</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>UI04</td>
+<td>Đọc TB-001 từ video mô phỏng nhãn QR trong màn hình nhận trả</td>
+<td>Đạt</td>
+</tr>
+</tbody></table>
+<p>Pytest chạy trên schema riêng, dùng dữ liệu mẫu, xóa schema thử nghiệm khi kết thúc. Script Playwright chạy trên máy chủ demo. Có thể lặp lại bằng hướng dẫn README. Bộ Postman dùng cookie và biến collection. Không chạy collection tạo dữ liệu trên máy chủ chính thức.</p>
+<h3>Kiểm thử thủ công còn lại</h3>
+<ul>
+<li>Dùng camera thật đọc mã in với điều kiện sáng khác nhau. Thử từ chối quyền camera và nhập mã thủ công.</li>
+<li>Xác minh chính sách phê duyệt chéo, quá hạn và bồi thường khi mất máy với cán bộ nhà trường.</li>
+<li>Đo thời gian phản hồi với dữ liệu nhiều học kỳ. Kiểm tra sao lưu và phục hồi trước khi vận hành thực tế.</li>
+</ul>
+<h2>13. Kịch bản trình diễn và kết luận</h2>
+<table>
+<thead>
+<tr>
+<th>Thời lượng</th>
+<th>Thao tác</th>
+<th>Kết quả cần thấy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 phút</td>
+<td>Đăng nhập quản trị, mở tổng quan và kho</td>
+<td>Biểu đồ, mã máy, lịch sắp tới</td>
+</tr>
+<tr>
+<td>2 phút</td>
+<td>Giảng viên tạo nhóm với sinh viên demo. Đặt A101 ngày mai 09–11 giờ</td>
+<td>Lịch chờ duyệt</td>
+</tr>
+<tr>
+<td>1 phút</td>
+<td>Sinh viên chọn cùng phòng 10–11 giờ</td>
+<td>Gợi ý đổi giờ hoặc phòng</td>
+</tr>
+<tr>
+<td>2 phút</td>
+<td>Sinh viên mượn TB-011. Cán bộ duyệt lịch và phiếu, nhập mã TB-011</td>
+<td>Lịch đã duyệt, máy đang mượn</td>
+</tr>
+<tr>
+<td>1 phút</td>
+<td>Cán bộ nhận trả, báo hỏng và cập nhật sửa chữa</td>
+<td>Máy ngừng cho mượn tới khi xử lý</td>
+</tr>
+<tr>
+<td>1 phút</td>
+<td>Xem thông báo, lọc báo cáo, xuất Excel và lưu PDF</td>
+<td>Dữ liệu theo thao tác đã thực hiện</td>
+</tr>
+</tbody></table>
+<p>Nếu tài nguyên trên đã bận từ lần diễn tập trước, chọn phòng, giờ hoặc mã máy còn trống. Dùng các hồ sơ trình duyệt riêng để duy trì nhiều phiên đăng nhập.</p>
+<h3>Kết luận</h3>
+<p>Bản demo triển khai quy trình từ đăng ký đến đối chiếu thiết bị và xuất báo cáo. Các quyết định cần thống nhất thêm gồm quyền tự duyệt của cán bộ, thời gian giữ phiếu chờ, kênh thông báo và định nghĩa tần suất sử dụng. Hiện phiếu chưa giao đã quá hạn vẫn giữ máy cho đến khi hủy hoặc từ chối. Thông báo xuất hiện trong ứng dụng. Chưa tích hợp email, SSO, kiểm kê vật lý hay tính phạt.</p>
+<p>Trước khi mở rộng, ưu tiên phân trang, lưu vết người phê duyệt, quản lý phiên bản lược đồ, giới hạn đăng nhập và phân tách quyền dịch vụ cơ sở dữ liệu.</p>
